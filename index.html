@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075b2a">
+  <meta name="description" content="Әжемнің сөздігі — қазақтың көне сөздерін үйренуге арналған интерактивті платформа.">
+  <title>Әжемнің сөздігі</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" data-page="home" aria-label="Басты бет">
+        <span class="brand-mark">📖</span>
+        <span><b>Әжемнің сөздігі</b><small>Қазақы білім әлемі</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="welcome-chip" id="welcomeChip">Қош келдіңіз!</span>
+        <button class="icon-btn" id="installBtn" hidden title="Қосымшаны орнату">＋</button>
+        <button class="avatar-btn" id="profileQuick" title="Профиль">👧</button>
+      </div>
+    </header>
+
+    <main id="mainContent">
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">Ата мұра · Ана тілі · Жаңа білім</span>
+            <h1>Әжемнің<br><em>сөздігі</em></h1>
+            <p>Әжелерімізден жеткен асыл сөздерді бірге үйренейік!</p>
+            <button class="primary-btn" data-go="dictionary">Сөздікке өту <span>→</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="sun"></div><div class="mountain m1"></div><div class="mountain m2"></div>
+            <div class="yurt">🏕️</div><div class="grandma">👵🏻</div><div class="child">👧🏻</div>
+            <div class="book-float">📚</div>
+          </div>
+          <div class="ornament ornament-top">❖ ❀ ❖</div>
+          <div class="ornament ornament-bottom">❖ ❀ ❖</div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">Бүгінгі бағыт</span><h2>Не үйренеміз?</h2></div>
+          <span class="streak" id="streakLabel">⭐ 0 ұпай</span>
+        </div>
+        <div class="feature-grid">
+          <button class="feature-card green" data-go="dictionary"><span class="feature-icon">📖</span><b>Сөздік</b><small>Көне сөздердің мағынасы</small></button>
+          <button class="feature-card gold" data-go="quiz"><span class="feature-icon">🏆</span><b>Викторина</b><small>Біліміңді тексер</small></button>
+          <button class="feature-card lilac" data-go="add"><span class="feature-icon">➕</span><b>Жаңа сөз қосу</b><small>Өз сөзіңді ұсын</small></button>
+          <button class="feature-card blue" data-go="favorites"><span class="feature-icon">🔖</span><b>Менің сөздерім</b><small>Таңдаулы сөздер</small></button>
+        </div>
+        <div class="quote-card"><span>❝</span><div><b>Сөз — халықтың қазынасы.</b><small>Әр сөздің тарихы мен тәрбиесі бар.</small></div><span>❞</span></div>
+      </section>
+
+      <section class="page" id="page-dictionary">
+        <div class="page-title"><span class="title-icon">📖</span><div><span class="eyebrow">Қазақтың асыл мұрасы</span><h1>Сөздік</h1></div></div>
+        <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Сөзді іздеу..." autocomplete="off"><button id="clearSearch" aria-label="Тазалау">×</button></div>
+        <div class="alphabet" id="alphabet"></div>
+        <div class="word-list" id="wordList"></div>
+        <p class="empty-state" id="emptyWords" hidden>Бұл әріптен сөз табылмады. Басқа сөзді іздеп көріңіз.</p>
+      </section>
+
+      <section class="page" id="page-word">
+        <button class="back-btn" data-go="dictionary">← Сөздікке қайту</button>
+        <article class="word-detail" id="wordDetail"></article>
+      </section>
+
+      <section class="page" id="page-quiz">
+        <div class="page-title"><span class="title-icon">🏆</span><div><span class="eyebrow">Ойлан, тап, үйрен!</span><h1>Викторина</h1></div></div>
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-top"><span id="quizCounter">1 / 10</span><div class="progress"><i id="quizProgress"></i></div><b id="quizScore">⭐ 0</b></div>
+          <div class="quiz-body"><span class="quiz-label">Сұрақ</span><h2 id="quizQuestion">Дайынсың ба?</h2><div class="answers" id="quizAnswers"></div><p class="feedback" id="quizFeedback" aria-live="polite"></p></div>
+          <button class="primary-btn full" id="nextQuestion" disabled>Келесі сұрақ <span>→</span></button>
+        </div>
+        <div class="result-card" id="quizResult" hidden></div>
+      </section>
+
+      <section class="page" id="page-add">
+        <div class="page-title"><span class="title-icon">➕</span><div><span class="eyebrow">Ортақ қазынамызды толықтырайық</span><h1>Жаңа сөз қосу</h1></div></div>
+        <form class="form-card" id="suggestForm">
+          <label>Жаңа сөз <b>*</b><input name="word" required maxlength="40" placeholder="Мысалы: Доқаба"></label>
+          <label>Сөздің мағынасы <b>*</b><textarea name="meaning" required maxlength="240" rows="2" placeholder="Сөздің мағынасын түсіндіріңіз"></textarea></label>
+          <label>Сөйлемде қолданылуы<input name="example" maxlength="180" placeholder="Әжем бұл сөзді жиі айтады."></label>
+          <label>Қай өңірде қолданылады?<input name="region" maxlength="80" placeholder="Мысалы: Атырау облысы"></label>
+          <label>Сөзді кімнен естідіңіз?<input name="source" maxlength="80" placeholder="Мысалы: Әжемнен"></label>
+          <button class="primary-btn full" type="submit">➤ Ұсыныс жіберу</button>
+          <p class="form-note">Ұсынысыңыз мұғалімнің тексеруіне жіберіледі.</p>
+        </form>
+      </section>
+
+      <section class="page" id="page-favorites">
+        <div class="page-title"><span class="title-icon">🔖</span><div><span class="eyebrow">Өзіңе ұнаған сөздер</span><h1>Менің сөздерім</h1></div></div>
+        <div class="word-list" id="favoriteList"></div>
+        <p class="empty-state" id="emptyFavorites">Әзірге таңдаулы сөз жоқ. Сөздікке кіріп, жүрекшені бас!</p>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="page-title"><span class="title-icon">👤</span><div><span class="eyebrow">Жеке жетістіктерің</span><h1>Профиль</h1></div></div>
+        <div class="profile-card">
+          <div class="profile-avatar" id="profileAvatar">👧🏻</div>
+          <h2 id="profileName">Оқушы</h2><p id="profileMeta">4-сынып · Қазақ тілі</p>
+          <div class="stats"><div><b id="statLearned">0</b><small>Үйренген сөз</small></div><div><b id="statPoints">0</b><small>Ұпай</small></div><div><b id="statFav">0</b><small>Таңдаулы</small></div></div>
+          <button class="secondary-btn" id="editProfile">✎ Профильді өзгерту</button>
+        </div>
+        <div class="form-card compact">
+          <label>Атыңыз<input id="nameSetting" maxlength="32" placeholder="Атыңыз"></label>
+          <label>Сыныбыңыз<select id="gradeSetting"><option>1-сынып</option><option>2-сынып</option><option>3-сынып</option><option selected>4-сынып</option><option>5-сынып</option><option>6-сынып</option></select></label>
+          <button class="primary-btn full" id="saveProfile">Сақтау</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-rules">
+        <div class="page-title"><span class="title-icon">🛡️</span><div><span class="eyebrow">Бірге мәдениетті болайық</span><h1>Ережелер</h1></div></div>
+        <div class="rules-card">
+          <p>✅ Құрметпен жаз және пікір білдір.</p><p>🚫 Балағат сөздер мен әдепсіз сөздерді ұсынба.</p><p>🤝 Басқаларды мазақтама.</p><p>🔒 Жеке құпиясөз бен мекенжайды жариялама.</p><p>📚 Жалған ақпарат жазба. Ұсынылған сөзді мұғалім тексереді.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-admin">
+        <div class="page-title"><span class="title-icon">🖥️</span><div><span class="eyebrow">Оқытушыға арналған</span><h1>Әкімші панелі</h1></div></div>
+        <div id="adminLogin" class="form-card">
+          <p>Мұғалім аккаунтына кіру</p>
+          <label>Құпиясөз<input id="adminPassword" type="password" placeholder="Құпиясөз"></label>
+          <button class="primary-btn full" id="adminLoginBtn">Кіру</button>
+          <small class="form-note">Демо құпиясөз: <b>1234</b>. Нақты сайтқа жариялағанда серверлік авторизация орнатыңыз.</small>
+        </div>
+        <div id="adminPanel" hidden>
+          <div class="admin-stats">
+            <div><b id="adminWordCount">0</b><small>Сөздер базасы</small></div>
+            <div><b id="adminPendingCount">0</b><small>Тексеруде</small></div>
+            <div><b id="adminApprovedCount">0</b><small>Мақұлданған</small></div>
+          </div>
+          <div class="admin-toolbar"><h2>Жаңа ұсыныстар</h2><button class="secondary-btn" id="adminLogout">Шығу</button></div>
+          <div id="pendingList" class="pending-list"></div>
+          <div class="admin-toolbar"><h2>Сөздер базасы</h2><button class="secondary-btn" id="exportData">CSV жүктеу</button></div>
+          <div id="adminWords" class="admin-words"></div>
+          <form class="form-card compact" id="adminAddForm">
+            <h3>Сөзді қолмен қосу</h3>
+            <label>Сөз<input name="word" required></label>
+            <label>Мағынасы<textarea name="meaning" required rows="2"></textarea></label>
+            <label>Мысал<input name="example"></label>
+            <button class="primary-btn full">Базаға қосу</button>
+          </form>
+          <button class="danger-btn" id="resetDemo">Демо деректерін қалпына келтіру</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Негізгі навигация">
+      <button class="nav-item active" data-go="home"><span>⌂</span><small>Басты бет</small></button>
+      <button class="nav-item" data-go="dictionary"><span>📖</span><small>Сөздік</small></button>
+      <button class="nav-item" data-go="quiz"><span>🎮</span><small>Ойын</small></button>
+      <button class="nav-item" data-go="profile"><span>♙</span><small>Профиль</small></button>
+      <button class="nav-item" data-go="admin"><span>⚙</span><small>Мұғалім</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
